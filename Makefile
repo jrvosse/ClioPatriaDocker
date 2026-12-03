@@ -1,8 +1,7 @@
 IMAGE=jrvosse/cliopatria
+TAG=latest
 CONTAINER=cliopatria
-# ARCH=amd64
-ARCH=arm64v8
-BOPTS=--no-cache # avoid building errors due to caching, not sure if this is needed...
+BOPTS= #--no-cache # avoid building errors due to caching, not sure if this is needed...
 PORT=3020
 PUBLISH=--publish=${PORT}:3020
 VOLUME=$(shell pwd)
@@ -17,25 +16,24 @@ all:
 	@echo "image            Build the ${IMAGE} image"
 	@echo "daemon           Run the image (detached)"
 	@echo "run              Run the image interactively"
-	@echo "manifest         Build and push a multiarch manifest for ${IMAGE}"
+	@echo "hub         Build and push a multiarch manifest for ${IMAGE}"
 
 image::
-	docker build ${BOPTS} -t ${IMAGE}:${ARCH} .
+	docker build ${BOPTS} -t ${IMAGE}:${TAG} .
 
 daemon:
-	docker run --detach ${DOPTS} ${IMAGE}:${ARCH}
+	docker run --detach ${DOPTS} ${IMAGE}:${TAG}
 
 run:
-	docker run -it ${DOPTS} ${IMAGE}:${ARCH} run
+	docker run -it ${DOPTS} ${IMAGE}:${TAG} run
 	
 push:
-	docker push ${IMAGE}:${ARCH}	
+	docker push ${IMAGE}:${TAG}
 
 stop:
 	docker stop -t2 ${CONTAINER}
 	docker rm       ${CONTAINER}
 
-manifest:
-	# docker manifest rm ${IMAGE}
-	docker manifest create ${IMAGE}:latest ${IMAGE}:arm64v8 --amend ${IMAGE}:amd64
-	docker manifest push --purge ${IMAGE}
+hub:	# build multiplatform images and push to hub.docker.com
+	docker buildx build --platform linux/amd64,linux/arm64 -t ${IMAGE}:${TAG} --push .
+
