@@ -1,4 +1,4 @@
-FROM swipl:10.1.18
+FROM swipl:11.0.1
 
 LABEL maintainer="Jacco.van.Ossenbruggen@vu.nl"
 
