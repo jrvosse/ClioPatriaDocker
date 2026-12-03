@@ -31,5 +31,11 @@ RUN mkdir $PROJECT_DIR && \
     chmod 777 $PROJECT_DIR
 WORKDIR $PROJECT_DIR
 
+RUN /opt/ClioPatria/configure --with-localhost
+
+RUN groupadd --gid 1001 cliopatria && \
+  useradd --no-log-init --no-create-home --uid 1001 --gid cliopatria --shell /sbin/nologin cliopatria
+USER cliopatria
+
 ENTRYPOINT [ "/opt/ClioPatria/entrypoint.sh" ]
 CMD [ "daemon" ]
